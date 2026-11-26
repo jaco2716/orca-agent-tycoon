@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": ".preview",
+    "rootDir": "plugin/src",
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": false
+  },
+  "include": ["plugin/src/panel", "plugin/src/lib", "plugin/src/protocol.ts"],
+  "exclude": ["plugin/src/**/*.test.ts"]
+}

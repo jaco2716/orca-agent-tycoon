@@ -1,0 +1,84 @@
+{
+  "manifestVersion": 2,
+  "id": "kontoret",
+  "name": "Orca Agent Tycoon",
+  "version": "0.1.0",
+  "description": "Et pixel-diskotek, hvor dine Claude-sessioner er små figurer, der danser, når de arbejder, og venter på dig ved DJ-pulten.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    { "kind": "agent:read" },
+    { "kind": "agent:launch" },
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "terminal:send" },
+    { "kind": "storage:own" },
+    { "kind": "settings:own" }
+  ],
+  "contributes": {
+    "panels": [
+      { "id": "kontoret", "title": "Orca Agent Tycoon", "icon": "agent", "entry": "src/panel/office.ts", "ui": "html" }
+    ],
+    "customEditors": [
+      { "id": "kontoret-fane", "title": "Orca Agent Tycoon", "extensions": [".kontor"], "entry": "src/panel/office.ts", "frame": "isolated" }
+    ],
+    "events": [
+      { "on": "agent.status.changed" },
+      { "on": "workspace.changed" },
+      { "on": "workspace.created" },
+      { "on": "workspace.removed" }
+    ],
+    "hooks": [{ "event": "agent.tool.after" }],
+    "commands": [
+      { "id": "kontoret.next", "title": "Orca Agent Tycoon: Hop til den, der har ventet længst på dig" },
+      { "id": "kontoret.fullscreen", "title": "Orca Agent Tycoon: Åbn som fane" },
+      { "id": "kontoret.standup", "title": "Orca Agent Tycoon: Kopiér dagens standup" },
+      { "id": "kontoret.privacy", "title": "Orca Agent Tycoon: Slå privat-tilstand til eller fra" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "kontoret",
+        "text": "Orca Agent Tycoon",
+        "icon": "agent",
+        "tooltip": "Orca Agent Tycoon: klik for at hoppe til den, der har ventet længst på dig",
+        "command": "kontoret.next"
+      }
+    ],
+    "settings": [
+      {
+        "key": "privacy",
+        "title": "Privat-tilstand",
+        "description": "Skjuler titler, prompts, værktøjs-input og svar, så kun tilstand og værktøjsnavne vises. Slå den til, før du deler skærm.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "sound",
+        "title": "Lyd",
+        "description": "Et pling, når en agent er færdig, og en banken, når en agent venter på din tilladelse. Kræver at panelet er åbent.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "sleepAfterMinutes",
+        "title": "Minutter før en færdig agent falder i søvn",
+        "type": "integer",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 1440
+      },
+      {
+        "key": "ghostAfterHours",
+        "title": "Timer før en inaktiv session bliver et spøgelse",
+        "type": "integer",
+        "default": 24,
+        "minimum": 1,
+        "maximum": 720
+      }
+    ]
+  }
+}

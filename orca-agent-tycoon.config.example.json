@@ -1,0 +1,40 @@
+{
+  "adoOrg": "min-org",
+  "prProjects": [
+    "Mobilapp",
+    "Backend"
+  ],
+  "backlogProject": "Mobilapp",
+  "backlogTeam": "Mobilapp Team",
+  "pipelines": [
+    {
+      "name": "App",
+      "project": "Mobilapp",
+      "builds": [
+        101,
+        102
+      ]
+    },
+    {
+      "name": "API",
+      "project": "Backend",
+      "release": 7
+    }
+  ],
+  "opsFolder": "~/Drift",
+  "opsActions": [
+    {
+      "label": "Support-mails",
+      "prompt": "/support-mails"
+    },
+    {
+      "label": "Deploy til test",
+      "prompt": "/deploy | til test"
+    }
+  ],
+  "defaultBase": "origin/main",
+  "simRepos": [
+    "Mobilapp"
+  ],
+  "workItemDigits": 4
+}

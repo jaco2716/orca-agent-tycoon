@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orca Agent Tycoon · forhåndsvisning</title>
+<style>
+  /* Stand-ins for Orca's theme variables (dark theme). */
+  :root{--orca-background:#141414;--orca-foreground:#e8e8e8;--orca-card:#1c1c1c;--orca-card-foreground:#e8e8e8;--orca-border:#333;--orca-muted:#262626;--orca-muted-foreground:#9a9a9a;--orca-secondary:#262626;--orca-secondary-foreground:#e8e8e8;--orca-accent:#333;--orca-accent-foreground:#fff;--orca-primary:#e8e8e8;--orca-primary-foreground:#141414;--orca-destructive:#e5484d;--orca-destructive-foreground:#fff;--orca-popover:#1c1c1c;--orca-popover-foreground:#e8e8e8;--orca-input:#3a3a3a;--orca-radius:6px}
+</style>
+<script type="module">
+  // Preview of the panel with made-up data and a stand-in for Orca's frame API.
+  // Query: ?hour=22 shifts the clock, ?privacy=1 turns privacy mode on, ?drawer=day|backlog opens a drawer
+  // (?tab=stats shows the statistics in "Dagen"), ?menu=1 opens ⋯, ?working=N sets the party size and
+  // ?click=x,y clicks the office.
+  import { scenario } from './scenario.js'
+  const q = new URLSearchParams(location.search)
+  window.addEventListener('error', (e) => (document.title = 'ERR ' + e.message))
+  window.addEventListener('unhandledrejection', (e) => (document.title = 'REJ ' + (e.reason?.message ?? e.reason)))
+  if (q.has('hour')) {
+    const real = Date.now
+    const shift = (Number(q.get('hour')) - new Date().getHours()) * 3_600_000
+    Date.now = () => real() + shift
+  }
+  const world = scenario(Date.now(), q.get('privacy') === '1')
+  // ?working=2 keeps only the first two working agents working, to see the party at that size.
+  if (q.has('working')) {
+    let left = Number(q.get('working'))
+    for (const ag of world.agents) if (ag.state === 'working' && left-- <= 0) ag.state = 'done'
+  }
+  const handlers = {}
+  window.orca = {
+    plugin: {
+      request: async (name, input) => {
+        // Like Orca: input must be plain JSON, so an undefined field is refused.
+        if (input && Object.values(input).some((v) => v === undefined)) throw new Error('input: Invalid input')
+        if (name === 'kontoret.world') return world
+        if (name === 'kontoret.history') return world.__history
+        if (name === 'kontoret.backlog') return world.__backlog
+        return { ok: true, message: `(forhåndsvisning) ${name}` }
+      },
+      on: (event, handler) => ((handlers[event] = handler), { dispose() {} })
+    },
+    settings: { set: async () => {} },
+    shell: { openExternal: async () => ({ opened: true }) }
+  }
+  await import('../.preview/panel/office.js')
+  if (q.has('drawer')) setTimeout(() => document.querySelector(`[data-act="${q.get('drawer')}"]`)?.click(), 50)
+  if (q.has('tab')) setTimeout(() => document.querySelector(`[data-tab="${q.get('tab')}"]`)?.click(), 300)
+  if (q.has('menu')) setTimeout(() => document.querySelector('[data-act="menu"]')?.click(), 50)
+  if (q.has('start')) setTimeout(() => document.querySelector(`[data-pbi-start="${q.get('start')}"]`)?.click(), 400) // with ?drawer=backlog
+  if (q.has('click')) {
+    // Clicks once the first frame has laid the office out (the canvas gets its CSS size then).
+    const [x, y] = q.get('click').split(',').map(Number)
+    const canvas = document.querySelector('canvas')
+    const fire = () => {
+      if (!canvas.style.width) return requestAnimationFrame(fire)
+      canvas.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true }))
+      document.title = `klik: kort ${document.getElementById('card').style.display || 'skjult'}`
+      const field = q.has('fill') && document.getElementById('nr-ref') // ?fill=156600 types into the "Nyt rum" card
+      if (field) {
+        field.value = q.get('fill')
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+      }
+    }
+    requestAnimationFrame(fire)
+  }
+</script>
+</head>
+<body></body>
+</html>

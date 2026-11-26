@@ -1,0 +1,17 @@
+{
+  "name": "orca-agent-tycoon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "node --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "preview": "tsc -p tsconfig.preview.json && python3 -m http.server 8765 --bind 127.0.0.1",
+    "check": "npm run typecheck && npm test",
+    "types": "orca plugin types plugin && rm -rf types && mv plugin/.orca/types types && rm -rf plugin/.orca",
+    "reload": "dev/reload.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

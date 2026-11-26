@@ -1,0 +1,6 @@
+node_modules/
+plugin/.orca/
+.preview/
+types/
+# Your own setup (Azure DevOps, pipelines, prompts); see orca-agent-tycoon.config.example.json
+orca-agent-tycoon.config.json
