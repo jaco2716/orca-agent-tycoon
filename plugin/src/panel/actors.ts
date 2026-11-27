@@ -74,7 +74,7 @@ const POSE: Record<Activity, Pose> = {
   easel: 'twirl'
 }
 /** The guest who joins when the party is big enough, and the moves he goes through. */
-export const GUEST = { key: 'guest:remee', name: 'Remee', minParty: 5 } as const
+export const GUEST = { key: 'guest:remee', name: 'Remee', minParty: 3 } as const
 const GUEST_MOVES: Pose[] = ['hands', 'disco', 'dance', 'robot']
 
 export interface CastOptions {

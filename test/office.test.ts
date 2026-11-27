@@ -169,18 +169,18 @@ test('each room is a table with seats behind and in front; the dance floor has a
   }
 })
 
-test('the guest joins when five agents work at once, and leaves when the party calms down', () => {
+test('the guest joins when three agents work at once, and leaves when the party calms down', () => {
   const cast = new Cast()
   const o = { sleepAfterMs: 30 * MIN, ghostAfterMs: 24 * 60 * MIN }
   const party = (n: number) => world(Array.from({ length: 6 }, (_, i) => agent(`a${i}`, i < n ? { tool: 'Edit' } : { state: 'done', since: NOW - 5 * MIN })))
   const L = computeLayout([room], { desks: new Map([['wt', 6]]), queue: 0, lounge: 6, sleepers: 0, ghosts: 0, outside: 0, pipelines: 0, robots: 0 }, 300)
-  cast.sync(party(4), L, NOW, o)
-  assert.equal(cast.actors.has(GUEST.key), false, 'four is not enough')
-  cast.sync(party(5), L, NOW, o)
+  cast.sync(party(2), L, NOW, o)
+  assert.equal(cast.actors.has(GUEST.key), false, 'two is not enough')
+  cast.sync(party(3), L, NOW, o)
   const guest = cast.actors.get(GUEST.key)!
   assert.equal(guest.kind, 'guest')
   assert.equal(guest.target!.id, 'guest')
-  cast.sync(party(2), L, NOW, o)
+  cast.sync(party(1), L, NOW, o)
   assert.equal(guest.leaving, 'door')
 })
 

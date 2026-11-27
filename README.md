@@ -12,7 +12,7 @@ gang, jo vildere bliver festen.
   CI, stemmer, åbne kommentartråde og git (`±` ikke committet, `↑` ikke pushet, `↓` bag standardbranchen).
 - **Agenter i gang danser** på dansegulvet med et trin efter værktøjet: armene i vejret (Bash), robotten (Read/Grep),
   split (tests), stripperstangen (git push), ormen (SQL), moonwalk (web), headspin (simulator) og flere.
-- **Festen vokser** med antallet af agenter i gang, og ved fem kommer gæsten Remee ind på dansegulvet.
+- **Festen vokser** med antallet af agenter i gang, og ved tre kommer gæsten Remee ind på dansegulvet.
 - **DJ-pulten er din kø**: agenter, der venter på din tilladelse eller spørger dig om noget, færdige agenter, hvis svar
   du ikke har set (*din tur*), beslutninger fra en ordstyrer og PR'er, der venter på dig. *Næste* (tasten `n` eller
   statuslinjen) hopper til den, der har ventet længst.
@@ -37,7 +37,7 @@ gang, jo vildere bliver festen.
 |---|---|---|
 | ![](docs/screenshots/fest-1.png) | ![](docs/screenshots/fest-3.png) | ![](docs/screenshots/fest-8.png) |
 
-LED-gulv og spotlys fra 1, diskokugle fra 2, lasere fra 3, højttalere fra 4, og konfetti og Remee fra 5. Er ingen i
+LED-gulv og spotlys fra 1, diskokugle fra 2, lasere og Remee fra 3, højttalere fra 4 og konfetti fra 5. Er ingen i
 gang, er klubben mørk.
 
 ### DJ-pulten og rummene
