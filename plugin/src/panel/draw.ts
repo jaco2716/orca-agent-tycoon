@@ -311,6 +311,13 @@ function speaker(p: Painter, s: Rect, t: number): void {
   p.px(s.x + 5, s.y + 15, 2, 2, '#8a82a0')
 }
 
+/** The disco ball, drawn among the dancers by depth so those in front of it stay visible. */
+export function discoBall(p: Painter, L: Layout, t: number): void {
+  const { x, y } = L.dance.ball
+  p.px(x - 3, y, 7, 7, '#b0bec5')
+  for (let k = 0; k < 9; k++) p.px(x - 3 + (k % 3) * 2 + ((k + Math.floor(t * 4)) % 2), y + Math.floor(k / 3) * 2, 1, 1, '#ffffff')
+}
+
 /**
  * The party, by how many agents work at once: coloured spotlights from one, the disco ball from two,
  * lasers from three and confetti from five (the speakers come at four, with the floor).
@@ -346,11 +353,7 @@ export function partyLights(p: Painter, L: Layout, party: number, t: number): vo
   }
   g.restore()
   if (party >= 2) {
-    // The disco ball, and the light it scatters over the floor.
-    const { x, y } = d.ball
-    p.px(x, d.y - 3, 1, 3, '#9e9e9e')
-    p.px(x - 3, y, 7, 7, '#b0bec5')
-    for (let k = 0; k < 9; k++) p.px(x - 3 + (k % 3) * 2 + ((k + Math.floor(t * 4)) % 2), y + Math.floor(k / 3) * 2, 1, 1, '#ffffff')
+    // The light the disco ball scatters over the floor (the ball itself is drawn with the dancers).
     for (let k = 0; k < 14; k++) {
       const a = t * 0.8 + (k * Math.PI * 2) / 14
       const sx = d.x + d.w / 2 + Math.cos(a) * (d.w / 2 - 18) * ((k % 3) + 1) / 3

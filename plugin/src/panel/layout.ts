@@ -208,7 +208,7 @@ export function computeLayout(rooms: readonly Room[], needs: LayoutNeeds, W: num
       { x: LEFT + 1, y: y + 10, w: 12, h: 26 },
       { x: LEFT + lw0 - 13, y: y + 10, w: 12, h: 26 }
     ],
-    ball: { x: cx, y: y + 3 },
+    ball: { x: cx, y: y - 7 }, // in the gap between the booth and the floor, clear of the dancers
     guest
   }
   facilities.pole = { kind: 'pole', x: poleX, y: y + 3, w: 2, h: DANCE_H - 6, spots: rows.map((lane, i) => ({ id: `pole:${i}`, x: poleX - 7, y: lane, lane, exit: [] })) }

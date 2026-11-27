@@ -383,6 +383,7 @@ function render(view: World, cast: Cast, L: Layout, now: number, t: number): voi
     const screen = states.includes('blocked') ? 'blocked' : states.includes('waiting') ? 'waiting' : states.includes('working') ? 'work' : 'off'
     items.push({ z: st.y + 14.5, draw: () => D.botDesk(p, st, screen, t) })
   }
+  if (party >= 2) items.push({ z: L.dance.ball.y + 7, draw: () => D.discoBall(p, L, t) })
   for (const s of L.lounge.sofas) items.push({ z: s.y + 13, draw: () => D.sofaFront(p, s) })
   items.push({ z: L.lounge.machine.y + L.lounge.machine.h, draw: () => D.bar(p, L.lounge.machine, t) })
   items.push({ z: L.lounge.plant.y + 14, draw: () => D.plant(p, L.lounge.plant) })
