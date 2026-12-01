@@ -7,7 +7,7 @@ import { activityOf } from '../lib/tools.ts'
 import { opsFromText, pipelinesFromText, splitList, type KontorConfig } from '../lib/config.ts'
 import { defaultPrompt, defaultRoomName, kindOfRef, slugRoomName, type RoomKind } from '../lib/rooms.ts'
 import { pbiOf } from '../lib/text.ts'
-import { Cast, GUEST, type Actor, type CastOptions } from './actors.ts'
+import { Cast, GUEST, partyOf, type Actor, type CastOptions } from './actors.ts'
 import { computeLayout, type Layout, type Rect } from './layout.ts'
 import * as D from './draw.ts'
 import * as UI from './ui.ts'
@@ -350,8 +350,8 @@ function signStatus(r: Room): D.Seg[] {
 function render(view: World, cast: Cast, L: Layout, now: number, t: number): void {
   const p = new D.Painter(g, scale)
   const date = new Date(now)
-  // The party grows with the number of agents working at once.
-  const party = view.agents.filter((a) => a.state === 'working').length
+  // The party grows with the number of agents and subagents working at once.
+  const party = partyOf(view.agents)
   g.clearRect(0, 0, L.W, L.H)
   D.floor(p, L)
   D.wall(p, L, t, date.getHours(), date.getMinutes(), party)

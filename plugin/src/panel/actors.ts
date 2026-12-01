@@ -75,6 +75,9 @@ const POSE: Record<Activity, Pose> = {
 }
 /** The guest who joins when the party is big enough, and the moves he goes through. */
 export const GUEST = { key: 'guest:remee', name: 'Remee', minParty: 3 } as const
+
+/** How big the party is: agents working plus their running subagents. */
+export const partyOf = (agents: readonly Agent[]): number => agents.reduce((n, a) => n + Number(a.state === 'working') + a.helpers.length, 0)
 const GUEST_MOVES: Pose[] = ['hands', 'disco', 'dance', 'robot']
 
 export interface CastOptions {
@@ -237,6 +240,9 @@ export class Cast {
     // Free the desks of agents that left before planning, so someone who must move can take one.
     for (const key of [...this.desks.keys()]) if (!keys.has(key)) this.desks.delete(key)
     const plans = this.plan(world, layout, now, o)
+    // Helpers of an agent that is not dancing take the floor places after the dancing agents.
+    const floor = layout.facilities.floor?.spots ?? []
+    let floorUsed = [...plans.values()].filter((p) => p.spot.id.startsWith('floor:')).length
 
     for (const a of world.agents) {
       const plan = plans.get(a.key)!
@@ -262,16 +268,20 @@ export class Cast {
         helper.helper = h
         helper.leaving = null
         helper.vanishAt = 0
-        // Helpers keep to their agent, and dance when it dances.
-        const beside: Spot = { ...plan.spot, id: `beside:${plan.spot.id}:${i}`, x: plan.spot.x + 10 + (i % 3) * 7, y: plan.spot.y + 3 }
-        helper.wantPose = plan.activity ? 'dance' : 'stand'
+        // Helpers always dance: only running subagents get here, also while a background workflow leaves their agent idle.
+        // They dance beside their agent when it dances, otherwise on the floor.
+        // Rows of five; on the left of the agent when the right side has no room for them.
+        const dx = 10 + (i % 5) * 7
+        const x = plan.spot.x + 50 > layout.W ? plan.spot.x - dx : plan.spot.x + dx
+        const beside: Spot = { ...plan.spot, id: `beside:${plan.spot.id}:${i}`, x, y: plan.spot.y + 3 + Math.floor(i / 5) * 5 }
+        helper.wantPose = 'dance'
         helper.activity = null
-        this.place(helper, beside, layout, instant)
+        this.place(helper, plan.activity || !floor.length ? beside : floor[floorUsed++ % floor.length], layout, instant)
       })
     }
 
-    // The guest comes when enough agents work at once, and leaves when the party calms down.
-    const party = world.agents.filter((a) => a.state === 'working').length
+    // The guest comes when enough agents and subagents work at once, and leaves when the party calms down.
+    const party = partyOf(world.agents)
     let guest = this.actors.get(GUEST.key)
     if (party >= GUEST.minParty) {
       if (!guest) {

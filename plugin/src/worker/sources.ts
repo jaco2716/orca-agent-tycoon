@@ -2,7 +2,7 @@
 import { execFile } from 'node:child_process'
 import { existsSync, promises as fs } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { StringDecoder } from 'node:string_decoder'
 import type { Helper, RepoInfo, Robot, RoomGit } from '../protocol.ts'
 import { projectSlug, short, startOfDay } from '../lib/text.ts'
@@ -263,33 +263,46 @@ export async function helpersOf(cwd: string, sessionId: string, now: number): Pr
   const today: string[] = []
   let names: string[]
   try {
-    names = await fs.readdir(dir)
+    // Workflow agents live one level down, in workflows/<run id>/.
+    names = await fs.readdir(dir, { recursive: true })
   } catch {
     return { active, today }
   }
-  const dayStart = startOfDay(now)
+  const found: { id: string; base: string; meta: Record<string, unknown>; startedAt: number; hasLog: boolean; lastWrite: number }[] = []
   for (const name of names) {
     if (!name.endsWith('.meta.json')) continue
-    const id = name.slice(0, -'.meta.json'.length)
+    const base = join(dir, name.slice(0, -'.meta.json'.length))
     try {
-      const metaPath = join(dir, name)
-      const meta = JSON.parse(await fs.readFile(metaPath, 'utf8'))
-      const metaStat = await fs.stat(metaPath)
-      const log = await fs.stat(join(dir, `${id}.jsonl`)).catch(() => null)
-      const startedAt = metaStat.birthtimeMs || metaStat.mtimeMs
-      if (startedAt >= dayStart) today.push(id)
-      // A subagent that wrote nothing for 15 minutes belongs to a session that was stopped.
-      if (meta.finished === true || now - Math.max(metaStat.mtimeMs, log?.mtimeMs ?? 0) > 15 * 60_000) continue
-      active.push({
-        id,
-        type: String(meta.agentType ?? 'agent'),
-        description: short(meta.description, 120) ?? '',
-        background: meta.requestShape === 'background',
-        tool: log ? lastToolOf(await tailLines(join(dir, `${id}.jsonl`), 48 * 1024)) : null,
-        startedAt
-      })
+      const meta = JSON.parse(await fs.readFile(`${base}.meta.json`, 'utf8'))
+      const metaStat = await fs.stat(`${base}.meta.json`)
+      const log = await fs.stat(`${base}.jsonl`).catch(() => null)
+      const lastWrite = Math.max(metaStat.mtimeMs, log?.mtimeMs ?? 0)
+      found.push({ id: basename(base), base, meta, startedAt: metaStat.birthtimeMs || metaStat.mtimeMs, hasLog: !!log, lastWrite })
     } catch {
       // being written
+    }
+  }
+  // A subagent waiting for its own subagent writes nothing meanwhile; deepest first so grandchildren reach the top.
+  for (const child of [...found].sort((a, b) => Number(b.meta.spawnDepth ?? 0) - Number(a.meta.spawnDepth ?? 0))) {
+    const parent = found.find((f) => f.id === child.meta.parentAgentId)
+    if (parent) parent.lastWrite = Math.max(parent.lastWrite, child.lastWrite)
+  }
+  const dayStart = startOfDay(now)
+  for (const f of found) {
+    if (f.startedAt >= dayStart) today.push(f.id)
+    // A subagent that wrote nothing for 15 minutes belongs to a session that was stopped.
+    if (f.meta.finished === true || now - f.lastWrite > 15 * 60_000) continue
+    try {
+      active.push({
+        id: f.id,
+        type: String(f.meta.agentType ?? 'agent'),
+        description: short(f.meta.description, 120) ?? '',
+        background: f.meta.requestShape === 'background',
+        tool: f.hasLog ? lastToolOf(await tailLines(`${f.base}.jsonl`, 48 * 1024)) : null,
+        startedAt: f.startedAt
+      })
+    } catch {
+      // gone meanwhile
     }
   }
   return { active, today }

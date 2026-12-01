@@ -102,6 +102,9 @@ test('helpers appear for subagents and walk back to their agent when done', () =
   cast.sync(busy, L, NOW, o)
   assert.equal(cast.actors.get('h:h1')!.target!.id.split(':')[0], 'beside', 'a helper keeps to its agent')
   assert.equal(cast.actors.get('h:h1')!.wantPose, 'dance', 'and dances when it dances')
+  cast.sync(world([agent('a', { state: 'done', helpers: [helper] })]), L, NOW, o)
+  assert.equal(cast.actors.get('h:h1')!.wantPose, 'dance', 'and keeps dancing while its agent idles, as with a background workflow')
+  assert.equal(cast.actors.get('h:h1')!.target!.id.split(':')[0], 'floor', 'on the dance floor, not beside its idle agent')
   cast.sync(world([agent('a', { tool: 'Edit' })]), L, NOW, o)
   assert.equal(cast.actors.get('h:h1')!.leaving, 'parent')
   for (let i = 0; i < 200; i++) cast.step(0.1, NOW + i * 100)
@@ -182,6 +185,16 @@ test('the guest joins when three agents work at once, and leaves when the party 
   assert.equal(guest.target!.id, 'guest')
   cast.sync(party(1), L, NOW, o)
   assert.equal(guest.leaving, 'door')
+})
+
+test('subagents count for the party: one idle agent with three helpers brings the guest', () => {
+  const cast = new Cast()
+  const o = { sleepAfterMs: 30 * MIN, ghostAfterMs: 24 * 60 * MIN }
+  const helpers = ['h1', 'h2', 'h3'].map((id) => ({ id, type: 'workflow-subagent', description: '', background: false, tool: null, startedAt: NOW }))
+  const w = world([agent('a', { state: 'done', helpers })])
+  const L = computeLayout([room], { desks: new Map([['wt', 1]]), queue: 0, lounge: 1, sleepers: 0, ghosts: 0, outside: 0, pipelines: 0, robots: 0 }, 300)
+  cast.sync(w, L, NOW, o)
+  assert.equal(cast.actors.has(GUEST.key), true)
 })
 
 test('a bot is not a room: it sits at its station under Automatik, before the robots, and stays there', () => {
